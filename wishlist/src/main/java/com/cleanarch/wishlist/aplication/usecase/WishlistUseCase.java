@@ -1,27 +1,36 @@
 package com.cleanarch.wishlist.aplication.usecase;
 
 import com.cleanarch.wishlist.domain.entity.Wishlist;
+import com.cleanarch.wishlist.domain.expection.BusinessException;
 import com.cleanarch.wishlist.domain.repository.WishlistRepository;
 import com.cleanarch.wishlist.domain.vo.ProductId;
+import com.cleanarch.wishlist.interfaces.config.WishlistPropertiesProvider;
 
 import java.util.HashSet;
 
 public class WishlistUseCase {
 
     private final WishlistRepository wishlistRepository;
+    private final WishlistPropertiesProvider wishlistPropertiesProvider;
 
-    public WishlistUseCase(WishlistRepository wishlistRepository) {
+    public WishlistUseCase(WishlistRepository wishlistRepository, WishlistPropertiesProvider wishlistPropertiesProvider) {
         this.wishlistRepository = wishlistRepository;
+        this.wishlistPropertiesProvider = wishlistPropertiesProvider;
     }
 
     public void addProduct(String customerId, String productId) {
         Wishlist wishlist = wishlistRepository.findByCustomerId(customerId)
                 .orElseGet(()-> new Wishlist(null, customerId, new HashSet<>()));
-        //TODO: Validar aqui tamanho maximo da lista de desejos.
 
-        //TODO: Validar aqui se o produto já existe na lista de desejos.
+        if(wishlist.getProductIds().size() >= wishlistPropertiesProvider.getMaxProducts()){
+            throw new BusinessException("Wishlist limit reached.");
+        }
 
-        wishlist.getProductsIds().add(new ProductId(productId));
+        if (wishlist.getProductIds().contains(new ProductId(productId))) {
+            throw new BusinessException("Product already in wishlist");
+        }
+
+        wishlist.getProductIds().add(new ProductId(productId));
         wishlistRepository.save(wishlist);
     }
 }

@@ -8,13 +8,13 @@ import java.util.Set;
 public class Wishlist {
     private String id;
     private String customerId;
-    private Set<ProductId> productsIds = new HashSet<>();
+    private Set<ProductId> productIds = new HashSet<>();
 
     public Wishlist(){}
-    public Wishlist(String id, String customerId, Set<ProductId> productsIds) {
+    public Wishlist(String id, String customerId, Set<ProductId> productIds) {
         this.id = id;
         this.customerId = customerId;
-        this.productsIds = productsIds;
+        this.productIds = productIds;
     }
 
     public String getId() {
@@ -33,11 +33,11 @@ public class Wishlist {
         this.customerId = customerId;
     }
 
-    public Set<ProductId> getProductsIds() {
-        return productsIds;
+    public Set<ProductId> getProductIds() {
+        return productIds;
     }
 
-    public void setProductsIds(Set<ProductId> productsIds) {
-        this.productsIds = productsIds;
+    public void setProductIds(Set<ProductId> productIds) {
+        this.productIds = productIds;
     }
 }
