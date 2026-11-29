@@ -3,10 +3,7 @@ package com.cleanarch.wishlist.interfaces.api.controller;
 import com.cleanarch.wishlist.aplication.usecase.WishlistUseCase;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/wishlists")
@@ -22,5 +19,12 @@ public class WishlistController {
     public ResponseEntity<Void> addProductToWishlist(@PathVariable String customerId, @PathVariable String productId) {
         wishlistUseCase.addProduct(customerId, productId);
         return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+
+    @DeleteMapping("/{customerId}/products/{productId}")
+    public ResponseEntity<Void> removeProduct(@PathVariable String customerId, @PathVariable String productId) {
+        // Implementation for removing product from wishlist
+        wishlistUseCase.removeProduct(customerId, productId);
+        return ResponseEntity.noContent().build();
     }
 }
