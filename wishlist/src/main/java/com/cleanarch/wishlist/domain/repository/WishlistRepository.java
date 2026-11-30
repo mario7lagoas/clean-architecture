@@ -8,4 +8,6 @@ public interface WishlistRepository {
 
     Optional<Wishlist> findByCustomerId(String customerId);
     void save(Wishlist wishlist);
+
+    void deleteByCustomerId(String customerId);
 }

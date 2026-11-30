@@ -23,8 +23,13 @@ public class WishlistController {
 
     @DeleteMapping("/{customerId}/products/{productId}")
     public ResponseEntity<Void> removeProduct(@PathVariable String customerId, @PathVariable String productId) {
-        // Implementation for removing product from wishlist
         wishlistUseCase.removeProduct(customerId, productId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/{customerId}")
+    public ResponseEntity<Void> removeCustomerWishlist(@PathVariable String customerId) {
+        wishlistUseCase.removeCustomerWishlist(customerId);
         return ResponseEntity.noContent().build();
     }
 }

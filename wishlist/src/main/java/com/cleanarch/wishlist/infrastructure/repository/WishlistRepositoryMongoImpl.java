@@ -29,4 +29,9 @@ public class WishlistRepositoryMongoImpl implements WishlistRepository {
         WishlistDocument doc = wishlistMapper.toDocument(wishlist);
         repositoryMongo.save(doc);
     }
+
+    @Override
+    public void deleteByCustomerId(String customerId) {
+        repositoryMongo.deleteByCustomerId(customerId);
+    }
 }
