@@ -1,13 +1,12 @@
-package com.cleanarch.wishlist.aplication.usecase;
+package com.cleanarch.wishlist.application.usecase;
 
-import com.cleanarch.wishlist.aplication.dto.ProductIdsResponse;
+import com.cleanarch.wishlist.application.dto.ProductIdsResponse;
 import com.cleanarch.wishlist.domain.entity.Wishlist;
 import com.cleanarch.wishlist.domain.expection.BusinessException;
 import com.cleanarch.wishlist.domain.expection.NotFoundException;
 import com.cleanarch.wishlist.domain.repository.WishlistRepository;
 import com.cleanarch.wishlist.domain.vo.ProductId;
 import com.cleanarch.wishlist.interfaces.config.WishlistPropertiesProvider;
-import org.springframework.data.crossstore.ChangeSetPersister;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -25,15 +24,29 @@ public class WishlistUseCase {
         this.wishlistPropertiesProvider = wishlistPropertiesProvider;
     }
 
+    private void validateCustomerId(String customerId) {
+        if (customerId == null || customerId.isBlank()) {
+            throw new IllegalArgumentException("Customer ID cannot be null or blank");
+        }
+    }
+
+    private void validateProductId(String productId) {
+        if (productId == null || productId.isBlank()) {
+            throw new IllegalArgumentException("Product ID cannot be null or blank");
+        }
+    }
+
     public void addProduct(String customerId, String productId) {
+        validateCustomerId(customerId);
+        validateProductId(productId);
         Wishlist wishlist = wishlistRepository.findByCustomerId(customerId)
                 .orElseGet(()-> new Wishlist(null, customerId, new HashSet<>()));
 
-        if(wishlist.getProductIds().size() >= wishlistPropertiesProvider.getMaxProducts()){
+        if(!wishlist.canAddProduct(wishlistPropertiesProvider.getMaxProducts())){
             throw new BusinessException("Wishlist limit reached.");
         }
 
-        if (wishlist.getProductIds().contains(new ProductId(productId))) {
+        if (wishlist.containsProduct(new ProductId(productId))) {
             throw new BusinessException("Product already in wishlist");
         }
 
@@ -42,6 +55,8 @@ public class WishlistUseCase {
     }
 
     public void removeProduct(String customerId, String productId) {
+        validateCustomerId(customerId);
+        validateProductId(productId);
         Wishlist wishlist = wishlistRepository.findByCustomerId(customerId)
                 .orElseThrow(() -> new NotFoundException("Wishlist not found"));
 
@@ -54,6 +69,7 @@ public class WishlistUseCase {
     }
 
     public void removeCustomerWishlist(String customerId) {
+        validateCustomerId(customerId);
         Wishlist wishlist = wishlistRepository.findByCustomerId(customerId)
                 .orElseThrow(() -> new NotFoundException("Wishlist not found"));
 
@@ -61,6 +77,7 @@ public class WishlistUseCase {
     }
 
     public ProductIdsResponse getAllProducts(String customerId) {
+        validateCustomerId(customerId);
         Optional<Wishlist> allProductsByCustomerId = wishlistRepository.findByCustomerId(customerId);
         Set<ProductId> productIds = allProductsByCustomerId
                 .map(Wishlist::getProductIds)

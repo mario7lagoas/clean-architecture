@@ -29,6 +29,7 @@
 	<properties>
 		<java.version>25</java.version>
 		<org.mapstruct.version>1.5.5.Final</org.mapstruct.version>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -51,17 +52,12 @@
 				</exclusion>
 			</exclusions>
 		</dependency>
-
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-actuator-test</artifactId>
-			<scope>test</scope>
-		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webmvc-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-data-mongodb</artifactId>
@@ -96,6 +92,7 @@
 				<artifactId>maven-compiler-plugin</artifactId>
 				<version>3.11.0</version>
 				<configuration>
+					<encoding>${project.build.sourceEncoding}</encoding>
 					<annotationProcessorPaths>
 						<!-- Mapstruct should follow the lombok path(s) -->
 						<path>
@@ -104,6 +101,35 @@
 							<version>${org.mapstruct.version}</version>
 						</path>
 					</annotationProcessorPaths>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<version>0.8.14</version>
+				<executions>
+					<execution>
+						<goals>
+							<goal>prepare-agent</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>generate-code-coverage-reports</id>
+						<phase>test</phase>
+						<goals>
+							<goal>report</goal>
+						</goals>
+					</execution>
+				</executions>
+				<configuration>
+					<excludes>
+						<exclude>com/cleanarch/wishlist/WishlistApplication.class</exclude>
+						<exclude>com/cleanarch/wishlist/application/dto/**</exclude>
+						<exclude>com/cleanarch/wishlist/domain/entity/**</exclude>
+						<exclude>com/cleanarch/wishlist/domain/vo/**</exclude>
+						<exclude>com/cleanarch/wishlist/infrastructure/persistence/**</exclude>
+						<exclude>com/cleanarch/wishlist/interfaces/api/dto/**</exclude>
+					</excludes>
 				</configuration>
 			</plugin>
 		</plugins>

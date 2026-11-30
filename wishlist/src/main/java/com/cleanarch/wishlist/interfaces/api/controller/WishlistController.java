@@ -1,7 +1,7 @@
 package com.cleanarch.wishlist.interfaces.api.controller;
 
-import com.cleanarch.wishlist.aplication.dto.ProductIdsResponse;
-import com.cleanarch.wishlist.aplication.usecase.WishlistUseCase;
+import com.cleanarch.wishlist.application.dto.ProductIdsResponse;
+import com.cleanarch.wishlist.application.usecase.WishlistUseCase;
 import com.cleanarch.wishlist.interfaces.api.dto.ProductIdsResponseDTO;
 import com.cleanarch.wishlist.interfaces.api.dto.ResponseDTO;
 import org.springframework.http.HttpStatus;
