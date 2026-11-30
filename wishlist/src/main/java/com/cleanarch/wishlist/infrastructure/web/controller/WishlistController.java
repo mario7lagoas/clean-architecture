@@ -1,4 +1,4 @@
-package com.cleanarch.wishlist.interfaces.api.controller;
+package com.cleanarch.wishlist.infrastructure.web.controller;
 
 import com.cleanarch.wishlist.application.dto.ProductIdsResponse;
 import com.cleanarch.wishlist.application.usecase.WishlistUseCase;

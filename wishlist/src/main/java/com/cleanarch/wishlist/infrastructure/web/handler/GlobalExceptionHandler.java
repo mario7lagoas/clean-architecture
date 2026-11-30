@@ -1,4 +1,4 @@
-package com.cleanarch.wishlist.interfaces.handler;
+package com.cleanarch.wishlist.infrastructure.web.handler;
 
 import com.cleanarch.wishlist.domain.expection.BusinessException;
 import com.cleanarch.wishlist.domain.expection.NotFoundException;
