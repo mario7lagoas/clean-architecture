@@ -1,4 +1,4 @@
-package com.cleanarch.wishlist.aplication.dto;
+package com.cleanarch.wishlist.application.dto;
 
 import java.util.Set;
 

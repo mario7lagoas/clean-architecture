@@ -17,6 +17,14 @@ public class Wishlist {
         this.productIds = productIds;
     }
 
+    public boolean canAddProduct(int maxProducts) {
+        return productIds.size() < maxProducts;
+    }
+
+    public boolean containsProduct(ProductId productId) {
+        return productIds.contains(productId);
+    }
+
     public String getId() {
         return id;
     }
