@@ -1,5 +1,6 @@
 package com.cleanarch.wishlist.aplication.usecase;
 
+import com.cleanarch.wishlist.aplication.dto.ProductIdsResponse;
 import com.cleanarch.wishlist.domain.entity.Wishlist;
 import com.cleanarch.wishlist.domain.expection.BusinessException;
 import com.cleanarch.wishlist.domain.expection.NotFoundException;
@@ -8,7 +9,11 @@ import com.cleanarch.wishlist.domain.vo.ProductId;
 import com.cleanarch.wishlist.interfaces.config.WishlistPropertiesProvider;
 import org.springframework.data.crossstore.ChangeSetPersister;
 
+import java.util.Collections;
 import java.util.HashSet;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 public class WishlistUseCase {
 
@@ -53,5 +58,18 @@ public class WishlistUseCase {
                 .orElseThrow(() -> new NotFoundException("Wishlist not found"));
 
         wishlistRepository.deleteByCustomerId(wishlist.getCustomerId());
+    }
+
+    public ProductIdsResponse getAllProducts(String customerId) {
+        Optional<Wishlist> allProductsByCustomerId = wishlistRepository.findByCustomerId(customerId);
+        Set<ProductId> productIds = allProductsByCustomerId
+                .map(Wishlist::getProductIds)
+                .orElse(Collections.emptySet());
+
+         Set<String> ids = productIds.stream()
+                .map(ProductId::toString)
+                .collect(Collectors.toSet());
+
+        return new ProductIdsResponse(ids);
     }
 }
