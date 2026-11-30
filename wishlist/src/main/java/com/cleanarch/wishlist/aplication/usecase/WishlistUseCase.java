@@ -47,4 +47,11 @@ public class WishlistUseCase {
         wishlist.getProductIds().remove(new ProductId(productId));
         wishlistRepository.save(wishlist);
     }
+
+    public void removeCustomerWishlist(String customerId) {
+        Wishlist wishlist = wishlistRepository.findByCustomerId(customerId)
+                .orElseThrow(() -> new NotFoundException("Wishlist not found"));
+
+        wishlistRepository.deleteByCustomerId(wishlist.getCustomerId());
+    }
 }

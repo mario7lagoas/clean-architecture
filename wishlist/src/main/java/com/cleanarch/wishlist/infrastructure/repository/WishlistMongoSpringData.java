@@ -8,4 +8,5 @@ import java.util.Optional;
 public interface WishlistMongoSpringData extends MongoRepository<WishlistDocument, String> {
 
     Optional<WishlistDocument> findByCustomerId(String customerId);
+    void deleteByCustomerId(String customerId);
 }
