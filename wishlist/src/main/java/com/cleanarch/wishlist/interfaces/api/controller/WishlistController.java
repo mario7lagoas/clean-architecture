@@ -1,6 +1,9 @@
 package com.cleanarch.wishlist.interfaces.api.controller;
 
+import com.cleanarch.wishlist.aplication.dto.ProductIdsResponse;
 import com.cleanarch.wishlist.aplication.usecase.WishlistUseCase;
+import com.cleanarch.wishlist.interfaces.api.dto.ProductIdsResponseDTO;
+import com.cleanarch.wishlist.interfaces.api.dto.ResponseDTO;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -31,5 +34,15 @@ public class WishlistController {
     public ResponseEntity<Void> removeCustomerWishlist(@PathVariable String customerId) {
         wishlistUseCase.removeCustomerWishlist(customerId);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{customerId}/products")
+    public ResponseEntity<ResponseDTO<ProductIdsResponseDTO>> getAllProducts(@PathVariable String customerId) {
+        ProductIdsResponse productIdsResponse = wishlistUseCase.getAllProducts(customerId);
+
+        ProductIdsResponseDTO productIdsResponseDTO = new ProductIdsResponseDTO(productIdsResponse.getProductIds());
+
+        ResponseDTO<ProductIdsResponseDTO> responseDTO = new ResponseDTO<>(productIdsResponseDTO, "Success", HttpStatus.OK.value());
+        return ResponseEntity.ok(responseDTO);
     }
 }
