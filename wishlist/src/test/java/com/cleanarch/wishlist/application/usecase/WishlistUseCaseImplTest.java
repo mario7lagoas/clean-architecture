@@ -6,7 +6,7 @@ import com.cleanarch.wishlist.domain.expection.BusinessException;
 import com.cleanarch.wishlist.domain.expection.NotFoundException;
 import com.cleanarch.wishlist.domain.repository.WishlistRepository;
 import com.cleanarch.wishlist.domain.vo.ProductId;
-import com.cleanarch.wishlist.interfaces.config.WishlistPropertiesProvider;
+import com.cleanarch.wishlist.application.config.WishlistPropertiesProvider;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -30,7 +30,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class WishlistUseCaseTest {
+class WishlistUseCaseImplTest {
 
     private static final String CUSTOMER_ID = "customer-1";
     private static final String PRODUCT_ID = "product-1";
@@ -41,11 +41,11 @@ class WishlistUseCaseTest {
     @Mock
     private WishlistPropertiesProvider wishlistPropertiesProvider;
 
-    private WishlistUseCase useCase;
+    private WishlistUseCaseImpl useCase;
 
     @BeforeEach
     void setUp() {
-        useCase = new WishlistUseCase(wishlistRepository, wishlistPropertiesProvider);
+        useCase = new WishlistUseCaseImpl(wishlistRepository, wishlistPropertiesProvider);
     }
 
     @Test
@@ -87,12 +87,11 @@ class WishlistUseCaseTest {
         givenWishlist(wishlist);
         givenMaxProducts(2);
 
-        BusinessException exception = assertThrows(
+        assertException(
                 BusinessException.class,
+                "Wishlist limit reached.",
                 () -> useCase.addProduct(CUSTOMER_ID, "product-3")
         );
-
-        assertEquals("Wishlist limit reached.", exception.getMessage());
         verify(wishlistRepository, never()).save(wishlist);
     }
 
@@ -106,12 +105,11 @@ class WishlistUseCaseTest {
         givenWishlist(wishlist);
         givenMaxProducts(5);
 
-        BusinessException exception = assertThrows(
+        assertException(
                 BusinessException.class,
+                "Product already in wishlist",
                 () -> useCase.addProduct(CUSTOMER_ID, PRODUCT_ID)
         );
-
-        assertEquals("Product already in wishlist", exception.getMessage());
         verify(wishlistRepository, never()).save(wishlist);
     }
 
@@ -134,12 +132,11 @@ class WishlistUseCaseTest {
     void shouldThrowWhenRemovingProductFromMissingWishlist() {
         givenWishlistDoesNotExist();
 
-        NotFoundException exception = assertThrows(
+        assertException(
                 NotFoundException.class,
+                "Wishlist not found",
                 () -> useCase.removeProduct(CUSTOMER_ID, PRODUCT_ID)
         );
-
-        assertEquals("Wishlist not found", exception.getMessage());
         verify(wishlistRepository, never()).save(any(Wishlist.class));
     }
 
@@ -148,12 +145,11 @@ class WishlistUseCaseTest {
         Wishlist wishlist = wishlist();
         givenWishlist(wishlist);
 
-        NotFoundException exception = assertThrows(
+        assertException(
                 NotFoundException.class,
+                "Product not found in wishlist",
                 () -> useCase.removeProduct(CUSTOMER_ID, PRODUCT_ID)
         );
-
-        assertEquals("Product not found in wishlist", exception.getMessage());
         verify(wishlistRepository, never()).save(wishlist);
     }
 
@@ -171,12 +167,11 @@ class WishlistUseCaseTest {
     void shouldThrowWhenDeletingMissingCustomerWishlist() {
         givenWishlistDoesNotExist();
 
-        NotFoundException exception = assertThrows(
+        assertException(
                 NotFoundException.class,
+                "Wishlist not found",
                 () -> useCase.removeCustomerWishlist(CUSTOMER_ID)
         );
-
-        assertEquals("Wishlist not found", exception.getMessage());
         verify(wishlistRepository, never()).deleteByCustomerId(anyString());
     }
 
@@ -212,7 +207,7 @@ class WishlistUseCaseTest {
                 () -> assertInvalidCustomerId(() -> useCase.getAllProducts(" "))
         );
 
-        verifyNoInteractions(wishlistRepository);
+        verifyNoInteractions(wishlistRepository, wishlistPropertiesProvider);
     }
 
     @Test
@@ -222,7 +217,7 @@ class WishlistUseCaseTest {
                 () -> assertInvalidProductId(() -> useCase.removeProduct(CUSTOMER_ID, null))
         );
 
-        verifyNoInteractions(wishlistRepository);
+        verifyNoInteractions(wishlistRepository, wishlistPropertiesProvider);
     }
 
     private void givenWishlist(Wishlist wishlist) {
@@ -250,12 +245,27 @@ class WishlistUseCaseTest {
     }
 
     private void assertInvalidCustomerId(org.junit.jupiter.api.function.Executable executable) {
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, executable);
-        assertEquals("Customer ID cannot be null or blank", exception.getMessage());
+        assertException(
+                IllegalArgumentException.class,
+                "Customer ID cannot be null or blank",
+                executable
+        );
     }
 
     private void assertInvalidProductId(org.junit.jupiter.api.function.Executable executable) {
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, executable);
-        assertEquals("Product ID cannot be null or blank", exception.getMessage());
+        assertException(
+                IllegalArgumentException.class,
+                "Product ID cannot be null or blank",
+                executable
+        );
+    }
+
+    private <T extends Throwable> void assertException(
+            Class<T> exceptionType,
+            String expectedMessage,
+            org.junit.jupiter.api.function.Executable executable
+    ) {
+        T exception = assertThrows(exceptionType, executable);
+        assertEquals(expectedMessage, exception.getMessage());
     }
 }

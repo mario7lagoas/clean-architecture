@@ -1,4 +1,4 @@
-package com.cleanarch.wishlist.interfaces.config;
+package com.cleanarch.wishlist.application.config;
 
 public interface WishlistPropertiesProvider {
 
