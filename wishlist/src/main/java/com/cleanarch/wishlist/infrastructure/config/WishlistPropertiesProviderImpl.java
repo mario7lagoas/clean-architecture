@@ -2,7 +2,7 @@ package com.cleanarch.wishlist.infrastructure.config;
 
 import com.cleanarch.wishlist.infrastructure.persistence.ConfigPropertyDocument;
 import com.cleanarch.wishlist.infrastructure.repository.ConfigPropertyRepository;
-import com.cleanarch.wishlist.interfaces.config.WishlistPropertiesProvider;
+import com.cleanarch.wishlist.application.config.WishlistPropertiesProvider;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.stereotype.Component;
