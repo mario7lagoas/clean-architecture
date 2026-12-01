@@ -2,6 +2,7 @@ package com.cleanarch.wishlist.infrastructure.web.handler;
 
 import com.cleanarch.wishlist.domain.expection.BusinessException;
 import com.cleanarch.wishlist.domain.expection.NotFoundException;
+import com.cleanarch.wishlist.interfaces.api.dto.ErroResponseDTO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -9,6 +10,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.servlet.NoHandlerFoundException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 class GlobalExceptionHandlerTest {
 
@@ -21,34 +24,32 @@ class GlobalExceptionHandlerTest {
 
     @Test
     void shouldHandleBusinessExceptionAsBadRequest() {
-        ResponseEntity<String> response = handler.handleBusinessException(
+        ResponseEntity<ErroResponseDTO> response = handler.handleBusinessException(
                 new BusinessException("Wishlist limit reached.")
         );
 
-        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
-        assertEquals("Wishlist limit reached.", response.getBody());
+        assertErrorResponse(response, HttpStatus.BAD_REQUEST, "Wishlist limit reached.");
     }
 
     @Test
     void shouldHandleNotFoundExceptionAsNotFound() {
-        ResponseEntity<String> response = handler.handleNotFoundException(
+        ResponseEntity<ErroResponseDTO> response = handler.handleNotFoundException(
                 new NotFoundException("Wishlist not found")
         );
 
-        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
-        assertEquals("Wishlist not found", response.getBody());
+        assertErrorResponse(response, HttpStatus.NOT_FOUND, "Wishlist not found");
     }
 
     @Test
     void shouldHandleIllegalArgumentExceptionAsBadRequest() {
-        ResponseEntity<String> response = handler.handleIllegalArgumentException(
+        ResponseEntity<ErroResponseDTO> response = handler.handleIllegalArgumentException(
                 new IllegalArgumentException("Customer ID cannot be null or blank")
         );
 
-        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
-        assertEquals(
-                "Invalid argument: Customer ID cannot be null or blank",
-                response.getBody()
+        assertErrorResponse(
+                response,
+                HttpStatus.BAD_REQUEST,
+                "Invalid argument: Customer ID cannot be null or blank"
         );
     }
 
@@ -60,9 +61,24 @@ class GlobalExceptionHandlerTest {
                 null
         );
 
-        ResponseEntity<String> response = handler.handleNoHandlerFoundException(exception);
+        ResponseEntity<ErroResponseDTO> response = handler.handleNoHandlerFoundException(exception);
 
-        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
-        assertEquals("The required parameter is not in the path.", response.getBody());
+        assertErrorResponse(
+                response,
+                HttpStatus.BAD_REQUEST,
+                "The required parameter is not in the path."
+        );
+    }
+
+    private void assertErrorResponse(
+            ResponseEntity<ErroResponseDTO> response,
+            HttpStatus expectedStatus,
+            String expectedMessage
+    ) {
+        assertAll(
+                () -> assertEquals(expectedStatus, response.getStatusCode()),
+                () -> assertNotNull(response.getBody()),
+                () -> assertEquals(expectedMessage, response.getBody().getMessage())
+        );
     }
 }
