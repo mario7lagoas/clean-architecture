@@ -1,7 +1,7 @@
 package com.cleanarch.wishlist.infrastructure.repository.mongo;
 
 import com.cleanarch.wishlist.domain.repository.ConfigPropertyRepository;
-import com.cleanarch.wishlist.infrastructure.persistence.ConfigPropertyDocument;
+import com.cleanarch.wishlist.infrastructure.persistence.mongo.ConfigPropertyDocumentMongo;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
@@ -16,7 +16,7 @@ public class ConfigPropertyMongoRepositoryImpl implements ConfigPropertyReposito
 
     @Override
     public String findValueByKey(String key) {
-        ConfigPropertyDocument doc = configPropertyMongoSpringData.findByKey(key);
-        return doc != null ? doc.getValue() : null;
+        ConfigPropertyDocumentMongo doc = configPropertyMongoSpringData.findByNameKey(key);
+        return doc != null ? doc.getValueKey() : null;
     }
 }

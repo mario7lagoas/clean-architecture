@@ -1,6 +1,6 @@
 package com.cleanarch.wishlist.infrastructure.repository.mongo;
 
-import com.cleanarch.wishlist.infrastructure.persistence.ConfigPropertyDocument;
+import com.cleanarch.wishlist.infrastructure.persistence.mongo.ConfigPropertyDocumentMongo;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -29,23 +29,23 @@ class ConfigPropertyMongoRepositoryImplTest {
 
     @Test
     void shouldReturnValueFromPropertyDocument() {
-        ConfigPropertyDocument document = new ConfigPropertyDocument(PROPERTY_KEY);
-        document.setValue("10");
-        when(mongoRepository.findByKey(PROPERTY_KEY)).thenReturn(document);
+        ConfigPropertyDocumentMongo document = new ConfigPropertyDocumentMongo(PROPERTY_KEY);
+        document.setValueKey("10");
+        when(mongoRepository.findByNameKey(PROPERTY_KEY)).thenReturn(document);
 
         String result = repository.findValueByKey(PROPERTY_KEY);
 
         assertEquals("10", result);
-        verify(mongoRepository).findByKey(PROPERTY_KEY);
+        verify(mongoRepository).findByNameKey(PROPERTY_KEY);
     }
 
     @Test
     void shouldReturnNullWhenPropertyDocumentIsMissing() {
-        when(mongoRepository.findByKey(PROPERTY_KEY)).thenReturn(null);
+        when(mongoRepository.findByNameKey(PROPERTY_KEY)).thenReturn(null);
 
         String result = repository.findValueByKey(PROPERTY_KEY);
 
         assertNull(result);
-        verify(mongoRepository).findByKey(PROPERTY_KEY);
+        verify(mongoRepository).findByNameKey(PROPERTY_KEY);
     }
 }
