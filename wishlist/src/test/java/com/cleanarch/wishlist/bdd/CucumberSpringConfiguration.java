@@ -2,8 +2,8 @@ package com.cleanarch.wishlist.bdd;
 
 import com.cleanarch.wishlist.application.config.WishlistPropertiesProvider;
 import com.cleanarch.wishlist.domain.repository.WishlistRepository;
-import com.cleanarch.wishlist.infrastructure.repository.ConfigPropertyMongoSpringData;
-import com.cleanarch.wishlist.infrastructure.repository.WishlistMongoSpringData;
+import com.cleanarch.wishlist.infrastructure.repository.mongo.ConfigPropertyMongoSpringData;
+import com.cleanarch.wishlist.infrastructure.repository.mongo.WishlistMongoSpringData;
 import io.cucumber.spring.CucumberContextConfiguration;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.data.mongodb.autoconfigure.DataMongoAutoConfiguration;
