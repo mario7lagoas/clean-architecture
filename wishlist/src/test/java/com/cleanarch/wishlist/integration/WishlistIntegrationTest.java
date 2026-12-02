@@ -5,7 +5,7 @@ import com.cleanarch.wishlist.application.config.WishlistPropertiesProvider;
 import com.cleanarch.wishlist.domain.entity.Wishlist;
 import com.cleanarch.wishlist.domain.repository.WishlistRepository;
 import com.cleanarch.wishlist.domain.vo.ProductId;
-import com.cleanarch.wishlist.infrastructure.repository.ConfigPropertyRepository;
+import com.cleanarch.wishlist.infrastructure.repository.ConfigPropertyMongoSpringData;
 import com.cleanarch.wishlist.infrastructure.repository.WishlistMongoSpringData;
 import com.cleanarch.wishlist.interfaces.api.dto.ResponseDTO;
 import org.junit.jupiter.api.Test;
@@ -49,7 +49,7 @@ public class WishlistIntegrationTest {
     private WishlistMongoSpringData wishlistMongoSpringData;
 
     @MockitoBean
-    private ConfigPropertyRepository configPropertyRepository;
+    private ConfigPropertyMongoSpringData configPropertyMongoSpringData;
 
     private RestClient restClient(){
         return RestClient.builder()
