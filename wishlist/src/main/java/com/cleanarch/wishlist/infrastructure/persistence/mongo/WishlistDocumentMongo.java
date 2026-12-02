@@ -1,4 +1,4 @@
-package com.cleanarch.wishlist.infrastructure.persistence;
+package com.cleanarch.wishlist.infrastructure.persistence.mongo;
 
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -6,14 +6,14 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import java.util.Set;
 
 @Document(collection = "wishlists")
-public class WishlistDocument {
+public class WishlistDocumentMongo {
 
     @Id
     private String id;
     private String customerId;
     private Set<String> productIds;
 
-    public WishlistDocument(String id, String customerId, Set<String> productIds) {
+    public WishlistDocumentMongo(String id, String customerId, Set<String> productIds) {
         this.id = id;
         this.customerId = customerId;
         this.productIds = productIds;

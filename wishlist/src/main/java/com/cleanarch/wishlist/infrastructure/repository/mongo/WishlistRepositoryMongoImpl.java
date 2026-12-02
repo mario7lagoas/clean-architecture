@@ -2,7 +2,7 @@ package com.cleanarch.wishlist.infrastructure.repository.mongo;
 
 import com.cleanarch.wishlist.domain.entity.Wishlist;
 import com.cleanarch.wishlist.domain.repository.WishlistRepository;
-import com.cleanarch.wishlist.infrastructure.persistence.WishlistDocument;
+import com.cleanarch.wishlist.infrastructure.persistence.mongo.WishlistDocumentMongo;
 import com.cleanarch.wishlist.infrastructure.persistence.WishlistMapper;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
@@ -28,7 +28,7 @@ public class WishlistRepositoryMongoImpl implements WishlistRepository {
 
     @Override
     public void save(Wishlist wishlist) {
-        WishlistDocument doc = wishlistMapper.toDocument(wishlist);
+        WishlistDocumentMongo doc = wishlistMapper.toDocument(wishlist);
         repositoryMongo.save(doc);
     }
 

@@ -1,7 +1,7 @@
 package com.cleanarch.wishlist.infrastructure.repository.mongo;
 
 import com.cleanarch.wishlist.domain.entity.Wishlist;
-import com.cleanarch.wishlist.infrastructure.persistence.WishlistDocument;
+import com.cleanarch.wishlist.infrastructure.persistence.mongo.WishlistDocumentMongo;
 import com.cleanarch.wishlist.infrastructure.persistence.WishlistMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -41,7 +41,7 @@ class WishlistRepositoryMongoImplTest {
 
     @Test
     void shouldFindWishlistAndMapItToDomain() {
-        WishlistDocument document = document();
+        WishlistDocumentMongo document = document();
         Wishlist domain = wishlist();
         when(mongoRepository.findByCustomerId(CUSTOMER_ID)).thenReturn(Optional.of(document));
         when(wishlistMapper.toDomain(document)).thenReturn(domain);
@@ -68,7 +68,7 @@ class WishlistRepositoryMongoImplTest {
     @Test
     void shouldSaveMappedWishlistDocument() {
         Wishlist domain = wishlist();
-        WishlistDocument document = document();
+        WishlistDocumentMongo document = document();
         when(wishlistMapper.toDocument(domain)).thenReturn(document);
 
         repository.save(domain);
@@ -96,11 +96,11 @@ class WishlistRepositoryMongoImplTest {
         );
 
         assertEquals("MongoDB unavailable", exception.getMessage());
-        verify(wishlistMapper, never()).toDomain(org.mockito.ArgumentMatchers.any(WishlistDocument.class));
+        verify(wishlistMapper, never()).toDomain(org.mockito.ArgumentMatchers.any(WishlistDocumentMongo.class));
     }
 
-    private WishlistDocument document() {
-        return new WishlistDocument("wishlist-1", CUSTOMER_ID, Set.of("product-1"));
+    private WishlistDocumentMongo document() {
+        return new WishlistDocumentMongo("wishlist-1", CUSTOMER_ID, Set.of("product-1"));
     }
 
     private Wishlist wishlist() {
