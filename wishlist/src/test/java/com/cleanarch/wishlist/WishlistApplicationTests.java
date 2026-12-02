@@ -2,7 +2,7 @@ package com.cleanarch.wishlist;
 
 import com.cleanarch.wishlist.application.config.WishlistPropertiesProvider;
 import com.cleanarch.wishlist.domain.repository.WishlistRepository;
-import com.cleanarch.wishlist.infrastructure.repository.ConfigPropertyRepository;
+import com.cleanarch.wishlist.infrastructure.repository.ConfigPropertyMongoSpringData;
 import com.cleanarch.wishlist.infrastructure.repository.WishlistMongoSpringData;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
@@ -31,7 +31,7 @@ class WishlistApplicationTests {
 	private WishlistMongoSpringData wishlistMongoSpringData;
 
 	@MockitoBean
-	private ConfigPropertyRepository configPropertyRepository;
+	private ConfigPropertyMongoSpringData configPropertyMongoSpringData;
 
 	@Test
 	void contextLoads() {

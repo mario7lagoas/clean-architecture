@@ -1,7 +1,7 @@
 package com.cleanarch.wishlist.infrastructure.config;
 
+import com.cleanarch.wishlist.domain.repository.ConfigPropertyRepository;
 import com.cleanarch.wishlist.infrastructure.persistence.ConfigPropertyDocument;
-import com.cleanarch.wishlist.infrastructure.repository.ConfigPropertyRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -30,44 +30,43 @@ class WishlistPropertiesProviderImplTest {
 
     @Test
     void shouldReturnConfiguredMaxProducts() {
-        ConfigPropertyDocument property = property("10");
-        when(configPropertyRepository.findByKey(MAX_PRODUCTS_KEY)).thenReturn(property);
+        when(configPropertyRepository.findValueByKey(MAX_PRODUCTS_KEY)).thenReturn("10");
 
         int maxProducts = provider.getMaxProducts();
 
         assertEquals(10, maxProducts);
-        verify(configPropertyRepository).findByKey(MAX_PRODUCTS_KEY);
+        verify(configPropertyRepository).findValueByKey(MAX_PRODUCTS_KEY);
     }
 
     @Test
     void shouldReturnDefaultWhenPropertyIsMissing() {
-        when(configPropertyRepository.findByKey(MAX_PRODUCTS_KEY)).thenReturn(null);
+        when(configPropertyRepository.findValueByKey(MAX_PRODUCTS_KEY)).thenReturn(null);
 
         int maxProducts = provider.getMaxProducts();
 
         assertEquals(DEFAULT_MAX_PRODUCTS, maxProducts);
-        verify(configPropertyRepository).findByKey(MAX_PRODUCTS_KEY);
+        verify(configPropertyRepository).findValueByKey(MAX_PRODUCTS_KEY);
     }
 
     @Test
     void shouldReturnDefaultWhenPropertyValueIsNotNumeric() {
-        when(configPropertyRepository.findByKey(MAX_PRODUCTS_KEY))
-                .thenReturn(property("not-a-number"));
+        when(configPropertyRepository.findValueByKey(MAX_PRODUCTS_KEY))
+                .thenReturn("not-a-number");
 
         int maxProducts = provider.getMaxProducts();
 
         assertEquals(DEFAULT_MAX_PRODUCTS, maxProducts);
-        verify(configPropertyRepository).findByKey(MAX_PRODUCTS_KEY);
+        verify(configPropertyRepository).findValueByKey(MAX_PRODUCTS_KEY);
     }
 
     @Test
     void shouldReturnDefaultForBlankPropertyValue() {
-        when(configPropertyRepository.findByKey(MAX_PRODUCTS_KEY)).thenReturn(property(" "));
+        when(configPropertyRepository.findValueByKey(MAX_PRODUCTS_KEY)).thenReturn(" ");
 
         int maxProducts = provider.getMaxProducts();
 
         assertEquals(DEFAULT_MAX_PRODUCTS, maxProducts);
-        verify(configPropertyRepository).findByKey(MAX_PRODUCTS_KEY);
+        verify(configPropertyRepository).findValueByKey(MAX_PRODUCTS_KEY);
     }
 
     private ConfigPropertyDocument property(String value) {

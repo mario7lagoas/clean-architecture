@@ -4,11 +4,13 @@ import com.cleanarch.wishlist.domain.entity.Wishlist;
 import com.cleanarch.wishlist.domain.repository.WishlistRepository;
 import com.cleanarch.wishlist.infrastructure.persistence.WishlistDocument;
 import com.cleanarch.wishlist.infrastructure.persistence.WishlistMapper;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
 @Repository
+@ConditionalOnProperty(name = "wishlist.repository.type", havingValue = "mongo")
 public class WishlistRepositoryMongoImpl implements WishlistRepository {
     private final WishlistMongoSpringData repositoryMongo;
     private final WishlistMapper wishlistMapper;
