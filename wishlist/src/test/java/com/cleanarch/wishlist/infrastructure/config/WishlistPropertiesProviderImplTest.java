@@ -1,7 +1,6 @@
 package com.cleanarch.wishlist.infrastructure.config;
 
 import com.cleanarch.wishlist.domain.repository.ConfigPropertyRepository;
-import com.cleanarch.wishlist.infrastructure.persistence.ConfigPropertyDocument;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -39,6 +38,16 @@ class WishlistPropertiesProviderImplTest {
     }
 
     @Test
+    void shouldReturnConfiguredZeroMaxProducts() {
+        when(configPropertyRepository.findValueByKey(MAX_PRODUCTS_KEY)).thenReturn("0");
+
+        int maxProducts = provider.getMaxProducts();
+
+        assertEquals(0, maxProducts);
+        verify(configPropertyRepository).findValueByKey(MAX_PRODUCTS_KEY);
+    }
+
+    @Test
     void shouldReturnDefaultWhenPropertyIsMissing() {
         when(configPropertyRepository.findValueByKey(MAX_PRODUCTS_KEY)).thenReturn(null);
 
@@ -69,9 +78,14 @@ class WishlistPropertiesProviderImplTest {
         verify(configPropertyRepository).findValueByKey(MAX_PRODUCTS_KEY);
     }
 
-    private ConfigPropertyDocument property(String value) {
-        ConfigPropertyDocument property = new ConfigPropertyDocument(MAX_PRODUCTS_KEY);
-        property.setValue(value);
-        return property;
+    @Test
+    void shouldReturnDefaultWhenPropertyValueExceedsIntegerRange() {
+        when(configPropertyRepository.findValueByKey(MAX_PRODUCTS_KEY))
+                .thenReturn("2147483648");
+
+        int maxProducts = provider.getMaxProducts();
+
+        assertEquals(DEFAULT_MAX_PRODUCTS, maxProducts);
+        verify(configPropertyRepository).findValueByKey(MAX_PRODUCTS_KEY);
     }
 }
