@@ -6,5 +6,17 @@ services:
       - "27017:27017"
     volumes:
       - mongo-data:/data/db
+  postgres:
+    image: postgres:16-alpine
+    container_name: postgres-wishlist
+    environment:
+      POSTGRES_DB: wishlist
+      POSTGRES_USER: wishlist
+      POSTGRES_PASSWORD: wishlist
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
 volumes:
     mongo-data:
+    postgres_data:
