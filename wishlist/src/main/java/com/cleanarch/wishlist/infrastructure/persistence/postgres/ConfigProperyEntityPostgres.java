@@ -1,4 +1,4 @@
-package com.cleanarch.wishlist.infrastructure.persistence.mongo;
+package com.cleanarch.wishlist.infrastructure.persistence.postgres;
 
 import jakarta.persistence.*;
 
