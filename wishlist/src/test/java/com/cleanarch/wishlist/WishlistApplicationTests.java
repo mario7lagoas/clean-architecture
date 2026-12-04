@@ -7,8 +7,6 @@ import com.cleanarch.wishlist.infrastructure.repository.mongo.WishlistMongoSprin
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.data.mongodb.autoconfigure.DataMongoAutoConfiguration;
-import org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration;
-import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
 import org.springframework.boot.mongodb.autoconfigure.MongoAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
@@ -19,9 +17,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 @ImportAutoConfiguration(
 		exclude = {
 				MongoAutoConfiguration.class,
-				DataMongoAutoConfiguration.class,
-				DataSourceAutoConfiguration.class,
-				HibernateJpaAutoConfiguration.class
+				DataMongoAutoConfiguration.class
 		})
 class WishlistApplicationTests {
 

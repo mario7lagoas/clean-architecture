@@ -15,7 +15,7 @@ CREATE DATABASE wishlist
 
 CREATE TABLE wishlists(
 	id	BIGSERIAL PRIMARY KEY,
-	cusmoter_id VARCHAR(255) NOT NULL
+	customer_id VARCHAR(255) NOT NULL
 );
 
 CREATE TABLE wishlist_products(
