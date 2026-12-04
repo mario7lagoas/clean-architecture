@@ -7,6 +7,7 @@ import com.cleanarch.wishlist.infrastructure.persistence.postgres.WishlistEntity
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 
+import java.util.Collections;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -24,12 +25,12 @@ public interface WishlistMapper {
 
     //Metodos auxiliares para conversão Set<ProductId> para Set<String> e vice-versa
     default Set<String> map(Set<ProductId> productsIds) {
-        if (productsIds == null) return null;
+        if (productsIds == null) return Collections.emptySet();
         return productsIds.stream().map(ProductId::toString).collect(Collectors.toSet());
     }
 
     default Set<ProductId> mapToProductId(Set<String> productsIds) {
-        if (productsIds == null) return null;
+        if (productsIds == null) return Collections.emptySet();
         return productsIds.stream().map(ProductId::new).collect(Collectors.toSet());
     }
 }

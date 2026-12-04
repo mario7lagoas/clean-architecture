@@ -2,10 +2,14 @@ package com.cleanarch.wishlist.infrastructure.config;
 
 import com.cleanarch.wishlist.domain.repository.ConfigPropertyRepository;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.verify;
@@ -27,65 +31,26 @@ class WishlistPropertiesProviderImplTest {
         provider = new WishlistPropertiesProviderImpl(configPropertyRepository);
     }
 
-    @Test
-    void shouldReturnConfiguredMaxProducts() {
-        when(configPropertyRepository.findValueByKey(MAX_PRODUCTS_KEY)).thenReturn("10");
-
-        int maxProducts = provider.getMaxProducts();
-
-        assertEquals(10, maxProducts);
-        verify(configPropertyRepository).findValueByKey(MAX_PRODUCTS_KEY);
-    }
-
-    @Test
-    void shouldReturnConfiguredZeroMaxProducts() {
-        when(configPropertyRepository.findValueByKey(MAX_PRODUCTS_KEY)).thenReturn("0");
-
-        int maxProducts = provider.getMaxProducts();
-
-        assertEquals(0, maxProducts);
-        verify(configPropertyRepository).findValueByKey(MAX_PRODUCTS_KEY);
-    }
-
-    @Test
-    void shouldReturnDefaultWhenPropertyIsMissing() {
-        when(configPropertyRepository.findValueByKey(MAX_PRODUCTS_KEY)).thenReturn(null);
-
-        int maxProducts = provider.getMaxProducts();
-
-        assertEquals(DEFAULT_MAX_PRODUCTS, maxProducts);
-        verify(configPropertyRepository).findValueByKey(MAX_PRODUCTS_KEY);
-    }
-
-    @Test
-    void shouldReturnDefaultWhenPropertyValueIsNotNumeric() {
+    @ParameterizedTest
+    @MethodSource("maxProductsProperties")
+    void shouldReturnConfiguredOrDefaultMaxProducts(String configuredValue, int expectedMaxProducts) {
         when(configPropertyRepository.findValueByKey(MAX_PRODUCTS_KEY))
-                .thenReturn("not-a-number");
+                .thenReturn(configuredValue);
 
         int maxProducts = provider.getMaxProducts();
 
-        assertEquals(DEFAULT_MAX_PRODUCTS, maxProducts);
+        assertEquals(expectedMaxProducts, maxProducts);
         verify(configPropertyRepository).findValueByKey(MAX_PRODUCTS_KEY);
     }
 
-    @Test
-    void shouldReturnDefaultForBlankPropertyValue() {
-        when(configPropertyRepository.findValueByKey(MAX_PRODUCTS_KEY)).thenReturn(" ");
-
-        int maxProducts = provider.getMaxProducts();
-
-        assertEquals(DEFAULT_MAX_PRODUCTS, maxProducts);
-        verify(configPropertyRepository).findValueByKey(MAX_PRODUCTS_KEY);
-    }
-
-    @Test
-    void shouldReturnDefaultWhenPropertyValueExceedsIntegerRange() {
-        when(configPropertyRepository.findValueByKey(MAX_PRODUCTS_KEY))
-                .thenReturn("2147483648");
-
-        int maxProducts = provider.getMaxProducts();
-
-        assertEquals(DEFAULT_MAX_PRODUCTS, maxProducts);
-        verify(configPropertyRepository).findValueByKey(MAX_PRODUCTS_KEY);
+    private static Stream<Arguments> maxProductsProperties() {
+        return Stream.of(
+                Arguments.of("10", 10),
+                Arguments.of("0", 0),
+                Arguments.of(null, DEFAULT_MAX_PRODUCTS),
+                Arguments.of("not-a-number", DEFAULT_MAX_PRODUCTS),
+                Arguments.of(" ", DEFAULT_MAX_PRODUCTS),
+                Arguments.of("2147483648", DEFAULT_MAX_PRODUCTS)
+        );
     }
 }
