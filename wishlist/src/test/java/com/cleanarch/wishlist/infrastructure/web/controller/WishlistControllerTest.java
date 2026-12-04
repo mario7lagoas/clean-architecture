@@ -14,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 
 import java.util.Set;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -42,8 +43,10 @@ class WishlistControllerTest {
         ResponseEntity<Void> response = controller.addProductToWishlist(CUSTOMER_ID, PRODUCT_ID);
 
         verify(wishlistUseCase).addProduct(CUSTOMER_ID, PRODUCT_ID);
-        assertEquals(HttpStatus.CREATED, response.getStatusCode());
-        assertNull(response.getBody());
+        assertAll(
+                () -> assertEquals(HttpStatus.CREATED, response.getStatusCode()),
+                () -> assertNull(response.getBody())
+        );
     }
 
     @Test
@@ -51,8 +54,10 @@ class WishlistControllerTest {
         ResponseEntity<Void> response = controller.removeProduct(CUSTOMER_ID, PRODUCT_ID);
 
         verify(wishlistUseCase).removeProduct(CUSTOMER_ID, PRODUCT_ID);
-        assertEquals(HttpStatus.NO_CONTENT, response.getStatusCode());
-        assertNull(response.getBody());
+        assertAll(
+                () -> assertEquals(HttpStatus.NO_CONTENT, response.getStatusCode()),
+                () -> assertNull(response.getBody())
+        );
     }
 
     @Test
@@ -60,8 +65,10 @@ class WishlistControllerTest {
         ResponseEntity<Void> response = controller.removeCustomerWishlist(CUSTOMER_ID);
 
         verify(wishlistUseCase).removeCustomerWishlist(CUSTOMER_ID);
-        assertEquals(HttpStatus.NO_CONTENT, response.getStatusCode());
-        assertNull(response.getBody());
+        assertAll(
+                () -> assertEquals(HttpStatus.NO_CONTENT, response.getStatusCode()),
+                () -> assertNull(response.getBody())
+        );
     }
 
     @Test
@@ -75,10 +82,13 @@ class WishlistControllerTest {
                 controller.getAllProducts(CUSTOMER_ID);
 
         verify(wishlistUseCase).getAllProducts(CUSTOMER_ID);
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals("Success", response.getBody().getMessage());
-        assertEquals(HttpStatus.OK.value(), response.getBody().getStatus());
-        assertEquals(Set.of("product-1", "product-2"), response.getBody().getData().getProductIds());
+        assertAll(
+                () -> assertEquals(HttpStatus.OK, response.getStatusCode()),
+                () -> assertEquals("Success", response.getBody().getMessage()),
+                () -> assertEquals(HttpStatus.OK.value(), response.getBody().getStatus()),
+                () -> assertEquals(Set.of("product-1", "product-2"),
+                        response.getBody().getData().getProductIds())
+        );
     }
 
     @Test

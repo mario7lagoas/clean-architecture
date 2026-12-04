@@ -24,7 +24,7 @@ public class WishlistPropertiesProviderImpl implements WishlistPropertiesProvide
         if (value != null) {
             try {
                 return Integer.parseInt(value);
-            } catch (NumberFormatException e) {
+            } catch (NumberFormatException _) {
                 LOGGER.warn("Value found for maxProducts {}", value);
             }
         }

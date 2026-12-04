@@ -67,7 +67,7 @@ class WishlistIntegrationTest {
 
         when(wishlistRepository.findByCustomerId(anyString()))
                 .thenAnswer(invocation ->
-                        Optional.ofNullable(wishlists.get(invocation.getArgument(0))));
+                        Optional.ofNullable(wishlists.get(invocation.getArgument(0, String.class))));
         doAnswer(invocation -> {
             Wishlist wishlist = invocation.getArgument(0);
             wishlists.put(wishlist.getCustomerId(), wishlist);
@@ -90,14 +90,14 @@ class WishlistIntegrationTest {
                 .retrieve()
                 .body(new ParameterizedTypeReference<>() {});
 
-        assertThat(response).isNotNull();
         assertThat(response)
+                .isNotNull()
                 .containsEntry("message", "Success")
-                .containsEntry("status", 200);
-
-        assertThat(response.get("data")).isInstanceOf(Map.class);
-        Map<?, ?> data = (Map<?, ?>) response.get("data");
-        assertThat(data.get("product_ids")).isEqualTo(List.of(PRODUCT_ID));
+                .containsEntry("status", 200)
+                .containsKey("data")
+                .extractingByKey("data")
+                .isInstanceOfSatisfying(Map.class, data ->
+                        assertThat(data).containsEntry("product_ids", List.of(PRODUCT_ID)));
     }
 
     @SpringBootConfiguration

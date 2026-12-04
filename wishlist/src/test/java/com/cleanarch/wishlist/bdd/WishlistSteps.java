@@ -46,8 +46,8 @@ public class WishlistSteps {
     private final WishlistPropertiesProvider wishlistPropertiesProvider = mock(WishlistPropertiesProvider.class);
     private final WishlistUseCaseImpl wishlistUseCase = new WishlistUseCaseImpl(wishlistRepository, wishlistPropertiesProvider);
     private Set<ProductId> wishlistProducts = new HashSet<>();
-    private String customerId;
-    private String productId;
+    String customerId;
+    String productId;
 
     @Given("wishlist is empty with id {string}")
     public void wishlistIsEmptyWithId(String customerId) {
