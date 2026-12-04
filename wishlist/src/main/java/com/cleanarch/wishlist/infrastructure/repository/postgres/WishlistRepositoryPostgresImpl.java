@@ -11,7 +11,7 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
 @Repository
-@ConditionalOnProperty(name = "wishlist.repository.type", havingValue = "POSTGRES")
+@ConditionalOnProperty(name = "wishlist.repository.type", havingValue = "postgres")
 public class WishlistRepositoryPostgresImpl implements WishlistRepository {
     private final WishlistPostgresSpringData repositoryPostgres;
     private final WishlistMapper wishlistMapper;
