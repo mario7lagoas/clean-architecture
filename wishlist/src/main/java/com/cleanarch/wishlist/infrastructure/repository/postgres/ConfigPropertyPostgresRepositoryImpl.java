@@ -6,7 +6,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 @Repository
-@ConditionalOnProperty(name = "wishlist.repository.type", havingValue = "POSTGRES")
+@ConditionalOnProperty(name = "wishlist.repository.type", havingValue = "postgres")
 public class ConfigPropertyPostgresRepositoryImpl implements ConfigPropertyRepository {
 
     private final ConfigPropertyPostgresSpringData repositoryPostgres;

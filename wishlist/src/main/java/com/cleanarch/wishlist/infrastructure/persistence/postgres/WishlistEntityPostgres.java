@@ -22,12 +22,6 @@ public class WishlistEntityPostgres {
     @Column(name = "product_id")
     private Set<String> productIds;
 
-    public WishlistEntityPostgres(Long id, String customerId, Set<String> productIds) {
-        this.id = id;
-        this.customerId = customerId;
-        this.productIds = productIds;
-    }
-
     public Long getId() {
         return id;
     }

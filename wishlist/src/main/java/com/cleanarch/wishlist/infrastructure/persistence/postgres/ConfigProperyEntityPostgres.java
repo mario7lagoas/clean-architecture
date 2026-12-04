@@ -14,11 +14,6 @@ public class ConfigProperyEntityPostgres {
     @Column(name = "value_key", nullable = false)
     private String valueKey;
 
-    public ConfigProperyEntityPostgres(String nameKey, String valueKey) {
-        this.nameKey = nameKey;
-        this.valueKey = valueKey;
-    }
-
     public String getNameKey() {
         return nameKey;
     }
