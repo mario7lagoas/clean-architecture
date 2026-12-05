@@ -2,6 +2,7 @@ package com.cleanarch.wishlist.infrastructure.persistence;
 
 import com.cleanarch.wishlist.domain.entity.Wishlist;
 import com.cleanarch.wishlist.domain.vo.ProductId;
+import com.cleanarch.wishlist.infrastructure.persistence.h2.WishlistEntityH2;
 import com.cleanarch.wishlist.infrastructure.persistence.mongo.WishlistDocumentMongo;
 import com.cleanarch.wishlist.infrastructure.persistence.postgres.WishlistEntityPostgres;
 import org.mapstruct.Mapper;
@@ -22,6 +23,10 @@ public interface WishlistMapper {
     //Postgres
     WishlistEntityPostgres toPostgresEntity(Wishlist wishlist);
     Wishlist toDomain(WishlistEntityPostgres wishlistEntityPostgres);
+
+    //H2
+    WishlistEntityH2 toH2Entity(Wishlist wishlist);
+    Wishlist toDomain(WishlistEntityH2 wishlistEntityH2);
 
     //Metodos auxiliares para conversão Set<ProductId> para Set<String> e vice-versa
     default Set<String> map(Set<ProductId> productsIds) {
