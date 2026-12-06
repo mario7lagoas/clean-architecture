@@ -12,7 +12,7 @@ import java.sql.SQLException;
 public class H2Configuration {
     @Bean(initMethod = "start", destroyMethod = "stop")
     public Server h2Server() throws SQLException {
-        return Server.createWebServer("-web", "-webAllowOthers", "-webPort", "8082").start();
+        return Server.createWebServer("-webAllowOthers", "-webPort", "8082");
     }
 
 }

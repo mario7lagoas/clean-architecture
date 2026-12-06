@@ -4,7 +4,6 @@ import com.cleanarch.wishlist.domain.entity.Wishlist;
 import com.cleanarch.wishlist.domain.repository.WishlistRepository;
 import com.cleanarch.wishlist.infrastructure.persistence.WishlistMapper;
 import com.cleanarch.wishlist.infrastructure.persistence.h2.WishlistEntityH2;
-import com.cleanarch.wishlist.infrastructure.persistence.postgres.WishlistEntityPostgres;
 import jakarta.transaction.Transactional;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
