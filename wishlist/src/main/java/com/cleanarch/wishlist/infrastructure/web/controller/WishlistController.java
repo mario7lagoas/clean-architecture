@@ -1,8 +1,8 @@
 package com.cleanarch.wishlist.infrastructure.web.controller;
 
-import com.cleanarch.wishlist.application.dto.ProductIdsResponse;
+import com.cleanarch.wishlist.application.dto.ProductsResponse;
 import com.cleanarch.wishlist.application.usecase.WishlistUseCase;
-import com.cleanarch.wishlist.interfaces.api.dto.ProductIdsResponseDTO;
+import com.cleanarch.wishlist.interfaces.api.dto.ProductsResponseDTO;
 import com.cleanarch.wishlist.interfaces.api.dto.ResponseDTO;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -37,12 +37,26 @@ public class WishlistController {
     }
 
     @GetMapping("/{customerId}/products")
-    public ResponseEntity<ResponseDTO<ProductIdsResponseDTO>> getAllProducts(@PathVariable String customerId) {
-        ProductIdsResponse productIdsResponse = wishlistUseCase.getAllProducts(customerId);
+    public ResponseEntity<ResponseDTO<ProductsResponseDTO>> getAllProducts(@PathVariable String customerId) {
+        ProductsResponse productsResponse = wishlistUseCase.getAllProducts(customerId);
 
-        ProductIdsResponseDTO productIdsResponseDTO = new ProductIdsResponseDTO(productIdsResponse.getProductIds());
+        ProductsResponseDTO productsResponseDTO = new ProductsResponseDTO(productsResponse.getProductIds(),
+                productsResponse.getProductNotes());
 
-        ResponseDTO<ProductIdsResponseDTO> responseDTO = new ResponseDTO<>(productIdsResponseDTO, "Success", HttpStatus.OK.value());
+        ResponseDTO<ProductsResponseDTO> responseDTO = new ResponseDTO<>(productsResponseDTO, "Success", HttpStatus.OK.value());
         return ResponseEntity.ok(responseDTO);
+    }
+
+    @PostMapping("/{customerId}/products/{productId}/notes")
+    public ResponseEntity<Void> addNote(@PathVariable String customerId, @PathVariable String productId,
+                                        @RequestBody String note) {
+        wishlistUseCase.addNoteToProduct(customerId, productId, note);
+        return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/{customerId}/products/{productId}/notes")
+    public ResponseEntity<String> getNote(@PathVariable String customerId, @PathVariable String productId) {
+        String note = wishlistUseCase.getNoteForProduct(customerId, productId);
+        return ResponseEntity.ok(note);
     }
 }

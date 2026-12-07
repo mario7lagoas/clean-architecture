@@ -1,7 +1,7 @@
 package com.cleanarch.wishlist.bdd;
 
 import com.cleanarch.wishlist.application.config.WishlistPropertiesProvider;
-import com.cleanarch.wishlist.application.dto.ProductIdsResponse;
+import com.cleanarch.wishlist.application.dto.ProductsResponse;
 import com.cleanarch.wishlist.application.usecase.WishlistUseCaseImpl;
 import com.cleanarch.wishlist.domain.entity.Wishlist;
 import com.cleanarch.wishlist.domain.repository.WishlistRepository;
@@ -18,12 +18,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-import java.util.HashSet;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -46,8 +43,10 @@ public class WishlistSteps {
     private final WishlistPropertiesProvider wishlistPropertiesProvider = mock(WishlistPropertiesProvider.class);
     private final WishlistUseCaseImpl wishlistUseCase = new WishlistUseCaseImpl(wishlistRepository, wishlistPropertiesProvider);
     private Set<ProductId> wishlistProducts = new HashSet<>();
+    private Map<ProductId, String> productNotesMock = new HashMap<>();
     String customerId;
     String productId;
+    String note;
 
     @Given("wishlist is empty with id {string}")
     public void wishlistIsEmptyWithId(String customerId) {
@@ -77,9 +76,9 @@ public class WishlistSteps {
         this.customerId = customerId;
         this.productId = productId;
 
-        ProductIdsResponse productIdsResponse = wishlistUseCase.getAllProducts(customerId);
+        ProductsResponse productsResponse = wishlistUseCase.getAllProducts(customerId);
 
-        assertTrue(productIdsResponse.getProductIds().contains(productId), "Wishlist should contain the product");
+        assertTrue(productsResponse.getProductIds().contains(productId), "Wishlist should contain the product");
     }
 
     @When("the customer {string} removes product {string} from the wishlist")
@@ -96,9 +95,35 @@ public class WishlistSteps {
         this.customerId = customerId;
         this.productId = productId;
 
-        ProductIdsResponse productIdsResponse = wishlistUseCase.getAllProducts(customerId);
+        ProductsResponse productsResponse = wishlistUseCase.getAllProducts(customerId);
 
-        assertFalse(productIdsResponse.getProductIds().contains(productId), "Wishlist should not contain the product");
+        assertFalse(productsResponse.getProductIds().contains(productId), "Wishlist should not contain the product");
     }
 
+
+    @Then("the customer {string} adds note {string} to product {string} into the wishlist")
+    public void theCustomerAddsNoteToProductIntoTheWishlist(String customerId, String note, String productId) {
+        this.customerId = customerId;
+        this.note = note;
+        this.productId = productId;
+
+        Wishlist wishlist = new Wishlist("id", customerId, wishlistProducts);
+
+        when(wishlistRepository.findByCustomerId(customerId)).thenReturn(Optional.of(wishlist));
+
+        wishlistUseCase.addNoteToProduct(customerId, productId, note);
+
+        productNotesMock.put(new ProductId(productId), note);
+    }
+
+    @Then("the wishlist of customer {string} should contain product {string} with note {string}")
+    public void theWishlistOfCustomerShouldContainProductWith(String customerId, String productId, String note) {
+        this.customerId = customerId;
+        this.note = note;
+        this.productId = productId;
+
+
+        String noteForProduct = wishlistUseCase.getNoteForProduct(customerId, productId);
+        assertEquals(note, noteForProduct);
+    }
 }

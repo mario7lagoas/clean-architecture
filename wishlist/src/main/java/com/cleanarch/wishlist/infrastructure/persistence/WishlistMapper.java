@@ -9,6 +9,8 @@ import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -37,5 +39,17 @@ public interface WishlistMapper {
     default Set<ProductId> mapToProductId(Set<String> productsIds) {
         if (productsIds == null) return Collections.emptySet();
         return productsIds.stream().map(ProductId::new).collect(Collectors.toSet());
+    }
+
+    default Map<String, String> mapProductNotes(Map<ProductId, String> productNotes) {
+        if (productNotes == null) return Collections.emptyMap();
+        return productNotes.entrySet().stream()
+                .collect(Collectors.toMap(e -> e.getKey().toString(), Map.Entry::getValue));
+    }
+
+    default Map<ProductId, String> mapToProductNotes(Map<String, String> productNotes) {
+        if (productNotes == null) return new HashMap<>();
+        return productNotes.entrySet().stream()
+                .collect(Collectors.toMap(e -> new ProductId(e.getKey()), Map.Entry::getValue));
     }
 }

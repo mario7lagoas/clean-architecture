@@ -1,6 +1,6 @@
 package com.cleanarch.wishlist.application.usecase;
 
-import com.cleanarch.wishlist.application.dto.ProductIdsResponse;
+import com.cleanarch.wishlist.application.dto.ProductsResponse;
 import com.cleanarch.wishlist.domain.entity.Wishlist;
 import com.cleanarch.wishlist.domain.expection.BusinessException;
 import com.cleanarch.wishlist.domain.expection.NotFoundException;
@@ -8,10 +8,7 @@ import com.cleanarch.wishlist.domain.repository.WishlistRepository;
 import com.cleanarch.wishlist.domain.vo.ProductId;
 import com.cleanarch.wishlist.application.config.WishlistPropertiesProvider;
 
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class WishlistUseCaseImpl implements WishlistUseCase {
@@ -80,7 +77,7 @@ public class WishlistUseCaseImpl implements WishlistUseCase {
     }
 
     @Override
-    public ProductIdsResponse getAllProducts(String customerId) {
+    public ProductsResponse getAllProducts(String customerId) {
         validateCustomerId(customerId);
         Optional<Wishlist> allProductsByCustomerId = wishlistRepository.findByCustomerId(customerId);
         Set<ProductId> productIds = allProductsByCustomerId
@@ -91,6 +88,44 @@ public class WishlistUseCaseImpl implements WishlistUseCase {
                 .map(ProductId::toString)
                 .collect(Collectors.toSet());
 
-        return new ProductIdsResponse(ids);
+         Map<String, String> productNotes = allProductsByCustomerId
+                .map(w -> w.getProductNotes().entrySet().stream()
+                        .collect(Collectors
+                                .toMap(e -> e.getKey().toString(), Map.Entry::getValue)
+                        )
+                ).orElse(Collections.emptyMap());
+
+        return new ProductsResponse(ids, productNotes);
+    }
+
+    @Override
+    public void addNoteToProduct(String customerId, String productId, String note) {
+        validateCustomerId(customerId);
+        validateProductId(productId);
+
+        Wishlist wishlist = wishlistRepository.findByCustomerId(customerId)
+                .orElseThrow(() -> new NotFoundException("Wishlist not found"));
+
+        if (!wishlist.containsProduct(new ProductId(productId))) {
+            throw new NotFoundException("Product not found in wishlist");
+        }
+
+        wishlist.addNoteToProduct(new ProductId(productId), note);
+        wishlistRepository.save(wishlist);
+    }
+
+    @Override
+    public String getNoteForProduct(String customerId, String productId) {
+        validateCustomerId(customerId);
+        validateProductId(productId);
+
+        Wishlist wishlist = wishlistRepository.findByCustomerId(customerId)
+                .orElseThrow(() -> new NotFoundException("Wishlist not found"));
+
+        if (!wishlist.containsProduct(new ProductId(productId))) {
+            throw new NotFoundException("Product not found in wishlist");
+        }
+
+        return wishlist.getNote(new ProductId(productId));
     }
 }

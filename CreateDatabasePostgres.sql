@@ -28,6 +28,19 @@ CREATE TABLE wishlist_products(
 			ON DELETE CASCADE
 );
 
+CREATE TABLE wishlist_product_notes(
+	wishlist_id BIGINT NOT NULL,
+	product_id VARCHAR(255) NOT NULL,
+	note VARCHAR(255),
+	PRIMARY KEY (wishlist_id, product_id),
+	CONSTRAINT fk_wishlist_product_notes_wishlist
+		FOREIGN KEY (wishlist_id) REFERENCES wishlists (id) ON DELETE CASCADE,
+	CONSTRAINT  fk_wishlist_product_notes_wishlist_products
+		FOREIGN KEY (wishlist_id, product_id)
+		REFERENCES wishlist_products(wishlist_id, product_id)
+		ON DELETE CASCADE		
+);
+
 CREATE TABLE config_properties(
 	name_key	VARCHAR(255) PRIMARY KEY,
 	value_key	VARCHAR(255)
