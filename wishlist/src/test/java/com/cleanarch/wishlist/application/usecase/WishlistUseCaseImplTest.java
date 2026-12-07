@@ -1,6 +1,6 @@
 package com.cleanarch.wishlist.application.usecase;
 
-import com.cleanarch.wishlist.application.dto.ProductIdsResponse;
+import com.cleanarch.wishlist.application.dto.ProductsResponse;
 import com.cleanarch.wishlist.domain.entity.Wishlist;
 import com.cleanarch.wishlist.domain.expection.BusinessException;
 import com.cleanarch.wishlist.domain.expection.NotFoundException;
@@ -15,11 +15,12 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -182,20 +183,30 @@ class WishlistUseCaseImplTest {
                 CUSTOMER_ID,
                 products("product-1", "product-2")
         );
+        wishlist.setProductNotes(Map.of(
+                new ProductId("product-1"),
+                "Buy it"
+        ));
         givenWishlist(wishlist);
 
-        ProductIdsResponse response = useCase.getAllProducts(CUSTOMER_ID);
+        ProductsResponse response = useCase.getAllProducts(CUSTOMER_ID);
 
-        assertEquals(Set.of("product-1", "product-2"), response.getProductIds());
+        assertAll(
+                () -> assertEquals(Set.of("product-1", "product-2"), response.getProductIds()),
+                () -> assertEquals(Map.of("product-1", "Buy it"), response.getProductNotes())
+        );
     }
 
     @Test
     void shouldReturnEmptySetWhenCustomerHasNoWishlist() {
         givenWishlistDoesNotExist();
 
-        ProductIdsResponse response = useCase.getAllProducts(CUSTOMER_ID);
+        ProductsResponse response = useCase.getAllProducts(CUSTOMER_ID);
 
-        assertTrue(response.getProductIds().isEmpty());
+        assertAll(
+                () -> assertTrue(response.getProductIds().isEmpty()),
+                () -> assertTrue(response.getProductNotes().isEmpty())
+        );
     }
 
     @Test
@@ -204,7 +215,9 @@ class WishlistUseCaseImplTest {
                 () -> assertInvalidCustomerId(() -> useCase.addProduct(" ", PRODUCT_ID)),
                 () -> assertInvalidCustomerId(() -> useCase.removeProduct("", PRODUCT_ID)),
                 () -> assertInvalidCustomerId(() -> useCase.removeCustomerWishlist(null)),
-                () -> assertInvalidCustomerId(() -> useCase.getAllProducts(" "))
+                () -> assertInvalidCustomerId(() -> useCase.getAllProducts(" ")),
+                () -> assertInvalidCustomerId(() -> useCase.addNoteToProduct(null, PRODUCT_ID, "note")),
+                () -> assertInvalidCustomerId(() -> useCase.getNoteForProduct("", PRODUCT_ID))
         );
 
         verifyNoInteractions(wishlistRepository, wishlistPropertiesProvider);
@@ -214,10 +227,95 @@ class WishlistUseCaseImplTest {
     void shouldRejectBlankProductIdWhenAddingOrRemovingProduct() {
         assertAll(
                 () -> assertInvalidProductId(() -> useCase.addProduct(CUSTOMER_ID, " ")),
-                () -> assertInvalidProductId(() -> useCase.removeProduct(CUSTOMER_ID, null))
+                () -> assertInvalidProductId(() -> useCase.removeProduct(CUSTOMER_ID, null)),
+                () -> assertInvalidProductId(() -> useCase.addNoteToProduct(CUSTOMER_ID, "", "note")),
+                () -> assertInvalidProductId(() -> useCase.getNoteForProduct(CUSTOMER_ID, null))
         );
 
         verifyNoInteractions(wishlistRepository, wishlistPropertiesProvider);
+    }
+
+    @Test
+    void shouldAddNoteToProductAndSaveWishlist() {
+        String note = "I want to buy something on Black Friday.";
+        Wishlist wishlist = new Wishlist(
+                "wishlist-1",
+                CUSTOMER_ID,
+                products(PRODUCT_ID)
+        );
+        givenWishlist(wishlist);
+
+        useCase.addNoteToProduct(CUSTOMER_ID, PRODUCT_ID, note);
+
+        assertEquals(note, wishlist.getNote(new ProductId(PRODUCT_ID)));
+        verify(wishlistRepository).save(wishlist);
+    }
+
+    @Test
+    void shouldThrowWhenAddingNoteToProductNotInWishlist() {
+        String note = "I want to buy something on Black Friday.";
+        Wishlist wishlist = new Wishlist("wishlist-1", CUSTOMER_ID, new HashSet<>());
+        givenWishlist(wishlist);
+
+        assertException(
+                NotFoundException.class,
+                "Product not found in wishlist",
+                () -> useCase.addNoteToProduct(CUSTOMER_ID, PRODUCT_ID, note)
+        );
+
+        verify(wishlistRepository, never()).save(wishlist);
+    }
+
+    @Test
+    void shouldThrowWhenAddingNoteToMissingWishlist() {
+        givenWishlistDoesNotExist();
+
+        assertException(
+                NotFoundException.class,
+                "Wishlist not found",
+                () -> useCase.addNoteToProduct(CUSTOMER_ID, PRODUCT_ID, "Buy it")
+        );
+
+        verify(wishlistRepository, never()).save(any(Wishlist.class));
+    }
+
+    @Test
+    void shouldReturnNoteForProduct() {
+        String note = "I want to buy something on Black Friday.";
+        Wishlist wishlist = new Wishlist(
+                "wishlist-1",
+                CUSTOMER_ID,
+                products(PRODUCT_ID)
+        );
+        wishlist.addNoteToProduct(new ProductId(PRODUCT_ID), note);
+        givenWishlist(wishlist);
+
+        String result = useCase.getNoteForProduct(CUSTOMER_ID, PRODUCT_ID);
+
+        assertEquals(note, result);
+    }
+
+    @Test
+    void shouldThrowWhenGettingNoteFromMissingWishlist() {
+        givenWishlistDoesNotExist();
+
+        assertException(
+                NotFoundException.class,
+                "Wishlist not found",
+                () -> useCase.getNoteForProduct(CUSTOMER_ID, PRODUCT_ID)
+        );
+    }
+
+    @Test
+    void shouldThrowWhenGettingNoteForProductNotInWishlist() {
+        Wishlist wishlist = new Wishlist("wishlist-1", CUSTOMER_ID, new HashSet<>());
+        givenWishlist(wishlist);
+
+        assertException(
+                NotFoundException.class,
+                "Product not found in wishlist",
+                () -> useCase.getNoteForProduct(CUSTOMER_ID, PRODUCT_ID)
+        );
     }
 
     private void givenWishlist(Wishlist wishlist) {

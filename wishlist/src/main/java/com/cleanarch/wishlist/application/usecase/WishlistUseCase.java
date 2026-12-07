@@ -1,6 +1,6 @@
 package com.cleanarch.wishlist.application.usecase;
 
-import com.cleanarch.wishlist.application.dto.ProductIdsResponse;
+import com.cleanarch.wishlist.application.dto.ProductsResponse;
 
 public interface WishlistUseCase {
 
@@ -10,5 +10,9 @@ public interface WishlistUseCase {
 
     void removeCustomerWishlist(String customerId);
 
-    ProductIdsResponse getAllProducts(String customerId);
+    ProductsResponse getAllProducts(String customerId);
+
+    void addNoteToProduct(String customerId, String productId, String note);
+
+    String getNoteForProduct(String customerId, String productId);
 }

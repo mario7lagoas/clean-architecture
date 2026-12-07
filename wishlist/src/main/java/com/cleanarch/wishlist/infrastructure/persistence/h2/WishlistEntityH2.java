@@ -2,6 +2,7 @@ package com.cleanarch.wishlist.infrastructure.persistence.h2;
 
 import jakarta.persistence.*;
 
+import java.util.Map;
 import java.util.Set;
 
 @Entity
@@ -21,6 +22,12 @@ public class WishlistEntityH2 {
     @CollectionTable(name = "wishlist_products", joinColumns = @JoinColumn(name = "wishlist_id"))
     @Column(name = "product_id")
     private Set<String> productIds;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "wishlist_product_notes", joinColumns = @JoinColumn(name = "wishlist_id"))
+    @MapKeyColumn(name = "product_id")
+    @Column(name = "note")
+    private Map<String, String> productNotes;
 
     public Long getId() {
         return id;
@@ -44,5 +51,13 @@ public class WishlistEntityH2 {
 
     public void setProductIds(Set<String> productIds) {
         this.productIds = productIds;
+    }
+
+    public Map<String, String> getProductNotes() {
+        return productNotes;
+    }
+
+    public void setProductNotes(Map<String, String> productNotes) {
+        this.productNotes = productNotes;
     }
 }
